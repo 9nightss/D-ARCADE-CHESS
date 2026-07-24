@@ -1,7 +1,4 @@
-[Mathematical AI Chess Engine (v1.5)]
-
-An advanced, math-driven Chess Engine built with Python and Tkinter. This bot doesn't just play randomly; it "thinks" several turns ahead using competitive game theory algorithms.
-The "Mathematical Brain"
+This project is one of the games from the side branch of project DILARA called: D-Arcade
 
 This engine evaluates the board state using a sum of three core logic systems:
 
