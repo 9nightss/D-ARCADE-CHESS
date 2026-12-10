@@ -1,54 +1,90 @@
-This project is one of the games from the side branch of project DILARA called: D-Arcade
+# D-ARCADE Chess
 
-This engine evaluates the board state using a sum of three core logic systems:
+A desktop chess game built with Python, Tkinter, and Pillow. The current application pairs a human player as White against a search-based Black AI, with selectable time controls, a configurable board palette, move hints, and an optional diagnostic panel.
 
-    Material Weighting: Each piece is assigned a value (Pawn = 100, Queen = 900, etc.). The AI seeks to maximize its own material while minimizing yours.
+This is one of the standalone games in the DILARA / D-ARCADE side project.
 
-    Piece-Square Tables (PST): 8x8 matrices provide "positional bonuses."
+## Current application
 
-        Knights get bonuses for being in the center.
+The current entry point is **`chess_gui_v2.py`**.
 
-        Kings get bonuses for being tucked safely in corners (Castling).
+The repository also contains `D-ARCADE-CHESS_v2`, an older source snapshot without a Python extension. It is not the current launcher and its feature set does not match the current GUI. The current README describes `chess_gui_v2.py`.
 
-        Pawns get stronger as they approach promotion.
+## Features
 
-    Minimax with Alpha-Beta Pruning: The AI simulates every possible move up to Depth 3. Alpha-Beta pruning allows the math to "cut off" branches that it knows are bad, making the calculation 10× faster.
+- **Tkinter chess interface** with an 8 × 8 board and image-based pieces.
+- **Human vs AI:** the human plays White and the AI plays Black.
+- **Time controls:**
+  - Bullet — 1 minute per side, AI search depth 1.
+  - Rapid — 10 minutes per side, AI search depth 3.
+- **Search-based AI:** material values, piece-square tables, pawn-structure and king-safety terms, move ordering, alpha-beta minimax, quiescence search, and a transposition table.
+- **Background AI search:** the search runs on a worker thread so the Tkinter interface can remain responsive.
+- **Move feedback:** selected-square and legal-destination highlighting, sound feedback on Windows, and a short move history.
+- **Premoves:** queue up to three White moves while the AI is thinking; queued moves are checked when the turn returns.
+- **Board palettes:** Crimson, Classic, Slate, and Midnight.
+- **Debugger panel:** inspect search depth, node count, elapsed thinking time, evaluation, selected move, FEN-style board placement, and recent move history.
+- **Promotion choice:** the human can choose a promotion piece; the AI promotes to a queen.
+- **Checkmate and stalemate detection.**
 
-New Features in this Update
+## Requirements
 
-    Castling: Fully implemented Kingside and Queenside castling with safety checks (the King cannot castle through check).
+- Python 3
+- Tkinter (usually included with standard desktop Python installations)
+- Pillow
 
-    Pawn Promotion: Interactive UI for players to choose their piece, while the AI mathematically defaults to the Queen.
+Install Pillow:
 
-    AI Visual Thought Process: Before moving, the AI highlights its Top 5 Candidate Moves in a purple color gradient, allowing you to see what it is considering.
+```bash
+python -m pip install Pillow
+```
 
-    Checkmate/Stalemate Detection: Robust endgame logic that detects when no legal moves remain.
+On Linux, install the distribution's Tkinter package if it is not already available (for example, `python3-tk` on Debian-based systems). Windows sound feedback uses the standard `winsound` module; on other platforms the game runs without that sound.
 
-    Sound Triggers: Auditory feedback for every piece movement.
+There is currently no `requirements.txt`, `pyproject.toml`, or automated test suite in the repository. The GitHub Actions workflow installs Flake8 and Pytest, but the tracked tree does not currently include a test suite or dependency manifest.
 
-How to Run
+## Run
 
-    Ensure you have Python 3.x and Pillow installed:
-    Bash
+From the repository root:
 
-Known Issues
+```bash
+python chess_gui_v2.py
+```
 
-    En Passant: The current version does not support the "En Passant" pawn capture rule.
+The mode screen offers the available time controls. Select one and choose **START** to begin.
 
-    Threefold Repetition: The game does not automatically declare a draw if the same position is reached three times.
+## Chess rules and current limitations
 
-    Performance: At Depth 4+, the calculation time increases significantly due to Python's single-threaded nature. Depth 3 is the recommended "sweet spot" for speed.
+The current move generator handles ordinary piece movement, check legality, kingside and queenside castling, and promotion. It does **not** currently implement the complete FIDE ruleset.
 
-    Sound Latency: On some systems, winsound may cause a slight delay in the AI's visual highlights.
+Known limitations visible in the current source:
 
-Future Roadmap
+- **En passant is not implemented.**
+- **Draw-by-repetition and the 50-move / 75-move rules are not implemented.**
+- **Castling-right tracking is simplified:** it tracks king/rook movement, but does not fully model every rights-changing event (for example, a rook being captured on its original square).
+- The AI's search position handling is simplified for special moves; castling rook movement and promotion state are not fully represented in every simulated search branch. Treat its evaluation and move choice as experimental rather than tournament-grade.
+- The displayed move history is an in-session diagnostic aid, not a complete PGN record or export facility.
+- AI strength is currently tied to the selected time-control preset; there is no independent difficulty selector.
 
-    [ ] Move History Log: A side panel showing PGN notation (e.g., 1. e4 e5 2. Nf3...).
+The project should therefore be considered an experimental chess game/AI demonstrator, not a rules-certified chess engine. For rated or tournament play, use a rules-complete chess library and validate all legal move and draw conditions.
 
-    [ ] Depth Selector: A slider to change AI difficulty from "Easy" (Depth 1) to "Grandmaster" (Depth 5).
+## Project structure
 
-    [ ] Opening Book: Pre-programmed standard openings (like the Ruy Lopez) to make the AI faster in the early game.
+```text
+.
+├── chess_gui_v2.py              # Current GUI, rules, search, and entry point
+├── D-ARCADE-CHESS_v2            # Older source snapshot (not current launcher)
+├── pieces/
+│   ├── *.png                    # Piece images and UI assets
+│   └── neo/                     # Alternate piece artwork
+├── .github/
+│   └── workflows/
+│       └── python-app.yml       # Lint/test workflow
+├── LICENSE
+└── README.md
+```
 
-    [ ] Timer: Integrated Blitz Chess clocks for both players.
+The application loads piece images from the relative `pieces/` directory. Run it from the repository root so those paths resolve as expected.
 
-    [ ] Networking: Option to play against a friend over a local network.
+## D-ARCADE
+
+Chess is maintained as an independent game repository within D-ARCADE. It is separate from the DILARA desktop environment itself.
